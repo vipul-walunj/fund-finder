@@ -1,0 +1,5 @@
+# Downloaded AMFI cache (rebuilt by: python3 app/amfi.py)
+data/
+__pycache__/
+*.pyc
+.DS_Store

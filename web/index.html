@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fund Finder</title>
+<meta name="claude:search" content="A mutual fund screener for Indian equity, hybrid and debt funds. Build a client portfolio from amount, time horizon and risk appetite, with a copyable proposal, or screen a category and watch funds re-rank live by quartile consistency, Sortino, Sharpe, standard deviation and largest fall. Deep green first screen, white below. Also called a fund ranking tool or fund selector.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130f);--ink:light-dark(#0c1f1a,#e8f1ec);--mute:light-dark(#50635c,#9db3aa);--line:light-dark(#d5dfda,#24392f);
+--soft:light-dark(#eef4ea,#0e211a);--acc:light-dark(#00463c,#9fe0b8);--coral:light-dark(#d9472f,#ff8a76);--hero:light-dark(#00463c,#00352d);
+--mid:light-dark(#7d918a,#8ba198);--q1:light-dark(#00463c,#9fe0b8);--q2:light-dark(#5c9c88,#4c947a);--q3:light-dark(#f0b3a5,#b5705f);--q4:light-dark(#d9472f,#ff8a76)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,3.6vw,46px);letter-spacing:-.015em}h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.01em}h3{font-size:18px}
+p{margin:0}button,input,select{font:inherit;color:inherit}
+button,select{min-height:44px;cursor:pointer;border-radius:8px}
+:focus-visible{outline:3px solid #ff6f59;outline-offset:2px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px,calc((100vw - 1240px)/2))}
+.row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+/* first screen */
+.hero{background:var(--hero);color:#fff;padding-top:18px;padding-bottom:28px;--mute:#b9d3c8;--line:#2b6a5d}
+.hero :focus-visible{outline-color:#e6f5c8}
+.brand{font:700 20px "Inter Tight",Inter,sans-serif}.hero .small{color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 22px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:none;padding:0 18px}.seg button[aria-pressed=true]{background:#e6f5c8;color:#00352d;font-weight:600}
+.hero select{background:#00352d;border:1px solid var(--line);padding:0 14px;max-width:100%;flex:1 1 220px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:24px 48px;align-items:start}
+.grid h1{margin-bottom:22px}
+.w{margin-bottom:10px}.w label{display:flex;justify-content:space-between;font-size:15px}.w b{font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;width:100%;height:28px;background:none;margin:0;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#e6f5c8 var(--p),#2b6a5d var(--p))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#e6f5c8 var(--p),#2b6a5d var(--p))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:0}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.pre button{background:none;border:1px solid var(--line);padding:0 14px;font-size:14px}.pre button[aria-pressed=true]{border-color:#e6f5c8;color:#e6f5c8}
+.rf{display:flex;gap:12px;align-items:center;font-size:14px;color:var(--mute)}.rf input{width:92px;min-height:44px;background:#00352d;border:1px solid var(--line);border-radius:8px;padding:0 10px;color:#fff;font-size:16px}
+.plot{position:relative}#map{display:block;width:100%;height:clamp(340px,46vw,500px);cursor:pointer;touch-action:pan-y}
+#map text,#grow text{font:13px Inter,sans-serif}#map .ax{fill:#b9d3c8}#map .gl{stroke:#175a4d}
+#map circle{transition:transform .45s,r .3s,fill .3s,fill-opacity .3s}#map .lb{fill:#fff;font-weight:600;paint-order:stroke;stroke:var(--hero);stroke-width:4px}
+.tip{position:absolute;pointer-events:none;background:#fff;color:#0c1f1a;border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.4;max-width:250px;box-shadow:0 6px 20px #0005;z-index:2}
+/* detail */
+.figs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-block:1px solid var(--line);margin:24px 0}
+.figs div{padding:14px 12px 14px 0}.figs .big{font-size:clamp(24px,2.8vw,36px);display:block;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:32px 48px}
+#grow{display:block;width:100%;height:300px}#grow .ax{fill:var(--mute)}#grow .gl{stroke:var(--line)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:8px 0}.key i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+select.lite{background:var(--bg);border:1px solid var(--line);padding:0 12px;max-width:100%}
+.bar{margin-bottom:14px}.bar span{display:flex;justify-content:space-between;font-size:15px}.bar i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--acc);margin-top:5px;min-width:2px;transition:width .3s}.bar u{display:block;background:var(--soft);border-radius:0 4px 4px 0}
+.q{display:flex;align-items:flex-end;gap:2px;height:64px;margin:10px 0 4px}.q i{flex:1;border-radius:3px 3px 0 0;font:600 13px/20px Inter,sans-serif;text-align:center;font-style:normal;overflow:hidden}
+.q1{background:var(--q1);color:var(--bg)}.q2{background:var(--q2);color:light-dark(#0c1f1a,#07130f)}.q3{background:var(--q3);color:light-dark(#0c1f1a,#07130f)}.q4{background:var(--q4);color:var(--bg)}
+.warn{border:1px solid var(--coral);border-radius:8px;padding:10px 14px;margin-top:12px;font-size:15px}
+/* table */
+.list{background:var(--soft)}.list input[type=search]{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 14px;width:min(260px,100%)}
+.find{flex-wrap:nowrap;flex:0 1 420px}.find input{flex:1}.find button{flex:none}.btn{background:var(--acc);color:var(--bg);border:0;padding:0 18px;font-weight:600}.ghost{background:none;border:1px solid var(--line);padding:0 16px}
+table{width:100%;border-collapse:collapse;margin-top:20px;font-variant-numeric:tabular-nums;font-size:15px}
+th{padding:0;border-bottom:2px solid var(--ink);text-align:right;font-weight:600;font-size:14px}th button{background:none;border:0;padding:0 8px;white-space:nowrap}th.l,td.l{text-align:left}
+td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.rt tbody tr{cursor:pointer}.rt tbody tr:hover,.rt tr.on{background:var(--bg)}
+td.l{white-space:normal}.nm{background:none;border:0;padding:0;min-height:0;text-align:left;font-weight:600}.tag{display:inline-block;color:var(--coral);font-size:13px;font-weight:500;margin-right:10px}
+.sc{font:700 20px "Inter Tight",Inter,sans-serif;color:var(--acc)}td svg{display:block;margin-left:auto}
+summary{cursor:pointer;font-weight:600;padding:10px 0}details{border-bottom:1px solid var(--line)}details ul{margin:0 0 14px;padding-left:20px;max-width:80ch}li{margin:5px 0}
+:is(#modes){margin:16px 0 26px;width:max-content;max-width:100%}#modes button{padding:0 16px}
+.lab{display:block;font-weight:600;margin:16px 0 8px}.hero .seg{width:max-content;max-width:100%}
+.fld{display:block;width:100%;max-width:420px;min-height:44px;background:#00352d;border:1px solid var(--line);border-radius:8px;padding:0 12px;color:#fff;font-size:16px}
+.bg h1{margin-bottom:6px}.amt{font-size:clamp(34px,4.4vw,52px);margin:6px 0}
+.sbar{display:flex;gap:2px;height:56px;margin:18px 0 14px}.sbar i{border-radius:4px;min-width:6px;transition:flex-grow .4s}
+.segs{list-style:none;padding:0;margin:0;display:grid;gap:10px}.segs li{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}.segs b{font-variant-numeric:tabular-nums}.segs .sw{width:14px;height:14px;border-radius:3px}
+.hero a{color:#e6f5c8}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 170px minmax(0,260px);gap:12px 28px;padding:20px 0;border-bottom:1px solid var(--line);align-items:start}
+.pr h3{margin-bottom:4px}.pr p{margin-top:8px;max-width:70ch}.pr label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.fld2{display:block;width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px;color:var(--ink)}
+.lab2{display:block;font-size:14px;color:var(--mute);flex:0 1 260px}
+.ptot{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;padding:18px 0;font-size:18px}.ptot b{font:700 26px "Inter Tight",Inter,sans-serif}
+.legal2{margin-top:16px;max-width:85ch}
+.gt{margin-top:18px}.gt th,.gt td{text-align:left;white-space:normal;vertical-align:top;padding:8px}.gt thead th{padding:8px}.gt tbody th{font-weight:600;font-size:15px;width:16%}
+.cell{width:100%;min-height:44px;text-align:left;background:var(--bg);border:1px solid var(--line);padding:8px 10px;font-size:14px;line-height:1.45}.cell.cur{border:2px solid var(--acc)}.na{color:var(--mute);font-size:14px}
+#ged{background:var(--bg);border:2px solid var(--acc);border-radius:10px;padding:18px;margin-top:18px;max-width:640px}
+.er{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:8px;margin:8px 0}.er button{background:none;border:1px solid var(--line)}
+@media(max-width:900px){.bg .right{order:0}}
+@media(max-width:640px){.gt thead{display:none}.gt,.gt tbody{display:block}.gt tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.gt tbody th{grid-column:1/-1;width:auto;padding:0;border:0}.gt td{padding:0;border:0}.gt td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}.cell{font-size:13px;padding:6px}}
+@media print{.hero,.noprint,[data-view=screen],#err{display:none!important}#prop{display:block!important;padding:0}.fld2,select.fld2{border:0;padding:0;appearance:none;min-height:0}}
+#err{background:#ff6f59;color:#0c1f1a;padding:12px max(5vw,16px)}
+@media(max-width:900px){.grid,.two{grid-template-columns:minmax(0,1fr)}.right{order:-1}}
+@media(max-width:760px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.rt thead{display:none}
+.rt tbody tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 0;border-bottom:1px solid var(--line)}.rt td{border:0;padding:4px 4px 4px 0;text-align:left;white-space:normal}
+.rt td.l{grid-column:1/4}.rt td.rk{display:none}.nm::before{content:attr(data-r) '. '}.rt td.sct{order:-1;grid-column:4;grid-row:1;text-align:right}.rt td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:400}.rt td.l::before{content:none}.rt td svg{margin:4px 0}.pr{grid-template-columns:minmax(0,1fr)!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="err" role="alert" hidden></div>
+<header class="band hero">
+  <div class="row"><span class="brand">Fund Finder</span><span class="row small"><span id="asof" role="status">Loading fund data…</span><button id="refresh" class="ghost" type="button" hidden>Refresh data</button></span></div>
+  <nav class="seg" id="modes" aria-label="View"><button type="button" data-m="build">Build a portfolio</button><button type="button" data-m="screen">Screen funds</button></nav>
+  <div data-view="screen" hidden>
+  <div class="pick"><div class="seg" id="types" role="group" aria-label="Fund type"></div><select id="category" aria-label="Category"></select></div>
+  <div class="grid">
+    <div><h1 id="head">Find funds that suit your priorities</h1>
+      <p style="margin-bottom:10px;font-weight:600">What matters most?</p>
+      <div id="weights"></div>
+      <div class="pre" id="presets" role="group" aria-label="Weight presets"></div>
+      <div class="rf"><label for="rf">Risk-free rate, % a year</label><input id="rf" type="number" min="0" max="15" step="0.05"></div>
+    </div>
+    <div class="right"><p class="small">Each dot is a fund. Higher means better returns, further left means a steadier ride, and larger and brighter means a better score.</p>
+      <div class="plot"><svg id="map" role="img" aria-label="Map of funds by standard deviation and 3-year return. The same figures are in the table below."></svg><div id="tip" class="tip" hidden></div></div></div>
+  </div>
+  </div>
+  <div data-view="build" hidden><div class="grid bg">
+    <div><h1>Build a portfolio for a client</h1>
+      <p class="lab">How will they invest?</p><div class="seg" id="bmode" role="group" aria-label="Investment type"><button type="button" data-v="lump">Lump sum</button><button type="button" data-v="sip">Monthly SIP</button></div>
+      <label class="lab" for="bamt" id="bamtl">Amount</label><input id="bamt" class="fld" type="text" inputmode="numeric" autocomplete="off">
+      <label class="lab" for="bh">How long will they stay invested?</label><select id="bh" class="fld"></select>
+      <p class="lab">Risk appetite</p><div class="seg" id="brisk" role="group" aria-label="Risk appetite"><button type="button" data-v="0">Low</button><button type="button" data-v="1">Medium</button><button type="button" data-v="2">High</button></div>
+      <label class="lab" for="bclient">Client name, for the proposal (not saved)</label><input id="bclient" class="fld" type="text" autocomplete="off">
+    </div>
+    <div class="right" id="alloc"></div>
+  </div></div>
+</header>
+<main id="main" hidden>
+<section class="band" id="prop" data-view="build" hidden>
+  <div class="row"><h2 id="ph"></h2><div class="row noprint"><button id="pcopy" class="btn" type="button">Copy proposal</button><button id="pprint" class="ghost" type="button" hidden>Print or save as PDF</button><button id="pundo" class="ghost" type="button">Undo my changes</button></div></div>
+  <p class="small" id="psub" style="margin-top:6px"></p>
+  <div id="pwarn"></div><div id="prows"></div><div id="ptot" class="ptot"></div>
+  <details class="noprint" id="me"><summary>Your details on the proposal</summary><div class="row" style="justify-content:flex-start;padding-bottom:14px">
+    <label class="lab2">Your name<input id="dname" class="fld2" type="text" autocomplete="name"></label><label class="lab2">ARN<input id="darn" class="fld2" type="text" autocomplete="off"></label></div></details>
+  <p class="small legal2">Figures are from AMFI NAVs to <span class="asof2"></span>. Past performance may not be sustained. This is a suggestion, not a financial plan. Mutual fund investments are subject to market risks; read all scheme-related documents carefully.</p>
+</section>
+<section class="band list noprint" id="gridband" data-view="build" hidden>
+  <div class="row"><h2 id="gh"></h2><button id="greset" class="ghost" type="button">Reset grid to starting suggestions</button></div>
+  <p style="margin:10px 0 0;max-width:75ch">Each cell sets the category mix for one risk level and time horizon. These are starting suggestions, not a house view: set them to your firm's. Changes are saved in this browser only.</p>
+  <div class="scroll"><table class="gt"><thead></thead><tbody></tbody></table></div>
+  <div id="ged" hidden></div>
+</section>
+<section class="band" id="detail" data-view="screen" hidden aria-live="polite"></section>
+<section class="band list" data-view="screen" hidden>
+  <div class="row"><h2 id="lt"></h2><div class="row find"><input id="search" type="search" placeholder="Find a fund" aria-label="Find a fund"><button id="copy" class="btn" type="button">Copy top 10</button></div></div>
+  <div id="warns"></div>
+  <table class="rt"><thead></thead><tbody></tbody></table>
+  <p id="none" hidden style="padding:20px 0"></p>
+  <button id="more" class="ghost" type="button" style="margin-top:16px"></button>
+</section>
+<section class="band noprint">
+  <details id="unr" data-view="screen"><summary></summary><ul></ul></details>
+  <details><summary>How the ranking works</summary><ul>
+    <li><b>Peer group:</b> each fund is compared only with regular-plan growth funds in its own category.</li>
+    <li><b>Quartile consistency:</b> 1-year returns are ranked every month for 3 years, giving 25 readings. The top quarter (Q1) earns 100 points, Q2 67, Q3 33 and Q4 0, and the fund gets the average.</li>
+    <li><b>Standard deviation, Sharpe and Sortino:</b> from 36 monthly returns, annualised. Standard deviation shows how much returns swing. Sharpe is return above the risk-free rate per unit of swing; Sortino counts only the downward swings.</li>
+    <li><b>Score:</b> each factor becomes a 0–100 position within the category, then your weights are applied. It shows standing among peers, not an expected return.</li>
+    <li><b>Risk-free rate:</b> the default is what overnight funds returned a year over the same 3 years. Clear the box to go back to it.</li>
+    <li><b>Closed funds:</b> funds that have closed or merged are not in the peer group.</li></ul></details>
+  <details id="notes"><summary>Data notes</summary><ul></ul></details>
+  <p class="small" style="margin-top:20px;max-width:85ch">Based only on past NAVs published by AMFI. Past performance may not be sustained. Use this as a shortlist, and check suitability, portfolio quality, costs and scheme documents before discussing a fund with a client.</p>
+</section>
+</main>
+<script src="calc.js"></script>
+<script src="screen.js"></script>
+<script src="build.js"></script>
+</body></html>
